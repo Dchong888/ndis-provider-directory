@@ -1,0 +1,63 @@
+// Prisma schema for the NDIS Provider Directory
+// Dev default: SQLite (file-based, zero setup).
+// For production, switch provider to "postgresql" and point DATABASE_URL
+// at a hosted Postgres instance (Vercel Postgres, Supabase, Neon, etc.)
+// — SQLite does not work on serverless hosts like Vercel because the
+// filesystem is not persistent between requests.
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum ListingStatus {
+  PENDING_PAYMENT // submitted, checkout not completed yet
+  PENDING_REVIEW  // paid, waiting on admin approval
+  ACTIVE          // paid + approved, visible publicly
+  REJECTED        // admin rejected (e.g. failed basic checks)
+  EXPIRED         // paidUntil has passed
+}
+
+enum Plan {
+  BASIC
+  FEATURED
+}
+
+model Provider {
+  id              String        @id @default(cuid())
+  slug            String        @unique
+
+  businessName    String
+  abn             String        // Australian Business Number, self-declared
+  contactName     String
+  email           String
+  phone           String
+  website         String?
+
+  description     String
+  services        String        // comma-separated list, e.g. "Physiotherapy,Occupational Therapy"
+  suburb          String
+  state           String
+  postcode        String
+
+  // Self-declared only — this directory does not verify NDIS registration.
+  // The public page must make clear this is unverified / self-reported.
+  ndisRegistered  Boolean       @default(false)
+  registrationNote String?      // optional, e.g. registration number as supplied by the business
+
+  plan            Plan          @default(BASIC)
+  status          ListingStatus @default(PENDING_PAYMENT)
+
+  stripeCustomerId String?
+  stripeSessionId  String?
+  stripeSubscriptionId String?
+
+  paidUntil       DateTime?
+
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+}
