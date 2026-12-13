@@ -5,20 +5,21 @@ export const dynamic = "force-dynamic";
 async function getProviders(searchParams) {
   const { q, state, ndis } = searchParams;
 
-  // Note: SQLite's `contains`/`equals` are already case-insensitive for ASCII
-  // text by default, so no `mode: "insensitive"` is used here. If you switch
-  // the datasource to Postgres in prisma/schema.prisma, add
-  // `mode: "insensitive"` back into each filter below for the same behaviour.
+  // Postgres: `mode: "insensitive"` gives case-insensitive matching.
+  // (If you switch the datasource back to SQLite for local dev, remove
+  // `mode: "insensitive"` from each filter below — SQLite doesn't support it,
+  // but its default `contains`/`equals` are already case-insensitive for
+  // ASCII text.)
   const where = {
     status: "ACTIVE",
-    ...(state ? { state: { equals: state } } : {}),
+    ...(state ? { state: { equals: state, mode: "insensitive" } } : {}),
     ...(ndis === "1" ? { ndisRegistered: true } : {}),
     ...(q
       ? {
           OR: [
-            { businessName: { contains: q } },
-            { services: { contains: q } },
-            { suburb: { contains: q } },
+            { businessName: { contains: q, mode: "insensitive" } },
+            { services: { contains: q, mode: "insensitive" } },
+            { suburb: { contains: q, mode: "insensitive" } },
           ],
         }
       : {}),

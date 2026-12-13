@@ -1,12 +1,13 @@
 // Prisma schema for the NDIS Provider Directory
-// Dev default: SQLite (file-based, zero setup).
-// For production, switch provider to "postgresql" and point DATABASE_URL
-// at a hosted Postgres instance (Vercel Postgres, Supabase, Neon, etc.)
-// — SQLite does not work on serverless hosts like Vercel because the
-// filesystem is not persistent between requests.
+// Using Postgres (required for Vercel — the filesystem isn't persistent
+// between requests on serverless, so SQLite doesn't work there). Point
+// DATABASE_URL at a hosted Postgres instance (Supabase, Neon, Vercel
+// Postgres, etc). For quick local dev without a hosted DB, you can switch
+// provider back to "sqlite" and use DATABASE_URL="file:./dev.db" — see
+// README.
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
