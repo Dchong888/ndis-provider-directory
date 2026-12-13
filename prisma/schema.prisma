@@ -7,8 +7,14 @@
 // README.
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  // Vercel's "Prisma Postgres" one-click integration sets DATABASE_URL to an
+  // Accelerate connection string (prisma+postgres://...) for fast queries,
+  // and a separate DIRECT_URL (a plain postgres:// string) for running
+  // migrations/db push directly against the database. Both are injected
+  // automatically when you add that integration in the Vercel dashboard.
+  directUrl = env("DIRECT_URL")
 }
 
 generator client {
